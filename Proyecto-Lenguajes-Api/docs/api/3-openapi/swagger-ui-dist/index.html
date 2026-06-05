@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Swagger UI - Sistema General de Reservas</title>
+    <link rel="stylesheet" type="text/css" href="https://unpkg.com/swagger-ui-dist@4/swagger-ui.css">
+    <style>
+        html { box-sizing: border-box; overflow-y: scroll; }
+        *, *:before, *:after { box-sizing: inherit; }
+        body { margin: 0; background: #fafafa; }
+    </style>
+</head>
+<body>
+<div id="swagger-ui"></div>
+<script src="https://unpkg.com/swagger-ui-dist@4/swagger-ui-bundle.js"></script>
+<script src="https://unpkg.com/swagger-ui-dist@4/swagger-ui-standalone-preset.js"></script>
+<script>
+    window.onload = function() {
+        // Tu configuración OpenAPI en formato Objeto JavaScript para evitar el bloqueo de archivos locales
+        const spec = {
+            "openapi": "3.0.3",
+            "info": {
+                "title": "API REST General de Reservas",
+                "description": "Contrato de la API para la actividad intermodular de Lenguajes de Marcas.",
+                "version": "1.0.0"
+            },
+            "servers": [
+                {
+                    "url": "http://localhost:8080/api/v1",
+                    "description": "Servidor local de desarrollo"
+                }
+            ],
+            "paths": {
+                "/reservas": {
+                    "get": {
+                        "summary": "Listar todas las reservas",
+                        "description": "Devuelve un array con todas las reservas registradas para el usuario.",
+                        "responses": {
+                            "200": {
+                                "description": "Listado de reservas obtenido con exito.",
+                                "content": {
+                                    "application/json": {
+                                        "schema": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Reserva"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "post": {
+                        "summary": "Crear una nueva reserva",
+                        "description": "Registra una solicitud de reserva en el sistema.",
+                        "requestBody": {
+                            "required": true,
+                            "content": {
+                                "application/json": {
+                                    "schema": {
+                                        "$ref": "#/components/schemas/ReservaInput"
+                                    }
+                                }
+                            }
+                        },
+                        "responses": {
+                            "201": {
+                                "description": "Reserva creada de forma correcta.",
+                                "content": {
+                                    "application/json": {
+                                        "schema": {
+                                            "$ref": "#/components/schemas/Reserva"
+                                        }
+                                    }
+                                }
+                            },
+                            "400": {
+                                "description": "Datos de entrada incorrectos o invalidos.",
+                                "content": {
+                                    "application/json": {
+                                        "schema": {
+                                            "$ref": "#/components/schemas/Error"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "/reservas/{id}": {
+                    "get": {
+                        "summary": "Obtener el detalle de una reserva",
+                        "parameters": [
+                            {
+                                "name": "id",
+                                "in": "path",
+                                "required": true,
+                                "description": "Identificador unico de la reserva",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        ],
+                        "responses": {
+                            "200": {
+                                "description": "Datos de la reserva localizados.",
+                                "content": {
+                                    "application/json": {
+                                        "schema": {
+                                            "$ref": "#/components/schemas/Reserva"
+                                        }
+                                    }
+                                }
+                            },
+                            "404": {
+                                "description": "El identificador de la reserva no existe."
+                            }
+                        }
+                    },
+                    "patch": {
+                        "summary": "Modificar parcialmente una reserva",
+                        "parameters": [
+                            {
+                                "name": "id",
+                                "in": "path",
+                                "required": true,
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        ],
+                        "requestBody": {
+                            "required": true,
+                            "content": {
+                                "application/json": {
+                                    "schema": {
+                                        "$ref": "#/components/schemas/ReservaInput"
+                                    }
+                                }
+                            }
+                        },
+                        "responses": {
+                            "200": {
+                                "description": "Reserva actualizada con exito."
+                            }
+                        }
+                    },
+                    "delete": {
+                        "summary": "Eliminar o cancelar una reserva",
+                        "parameters": [
+                            {
+                                "name": "id",
+                                "in": "path",
+                                "required": true,
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        ],
+                        "responses": {
+                            "204": {
+                                "description": "Reserva eliminada correctamente, sin contenido de retorno."
+                            }
+                        }
+                    }
+                }
+            },
+            "components": {
+                "schemas": {
+                    "Reserva": {
+                        "type": "object",
+                        "properties": {
+                            "id": { "type": "integer", "example": 1 },
+                            "usuario_id": { "type": "integer", "example": 42 },
+                            "recurso_id": { "type": "integer", "example": 3 },
+                            "fecha_inicio": { "type": "string", "format": "date-time", "example": "2026-06-15T10:00:00Z" },
+                            "fecha_fin": { "type": "string", "format": "date-time", "example": "2026-06-15T12:00:00Z" },
+                            "num_personas": { "type": "integer", "example": 2 },
+                            "estado": { "type": "string", "enum": ["pendiente", "confirmada", "cancelada"], "example": "pendiente" },
+                            "creado_en": { "type": "string", "format": "date-time", "example": "2026-06-05T12:53:00Z" },
+                            "actualizado_en": { "type": "string", "format": "date-time", "example": "2026-06-05T12:53:00Z" }
+                        }
+                    },
+                    "ReservaInput": {
+                        "type": "object",
+                        "required": ["recurso_id", "fecha_inicio", "fecha_fin"],
+                        "properties": {
+                            "recurso_id": { "type": "integer", "example": 3 },
+                            "fecha_inicio": { "type": "string", "format": "date-time", "example": "2026-06-15T10:00:00Z" },
+                            "fecha_fin": { "type": "string", "format": "date-time", "example": "2026-06-15T12:00:00Z" },
+                            "num_personas": { "type": "integer", "minimum": 1, "example": 2 },
+                            "notas": { "type": "string", "example": "Reunion del equipo de desarrollo" }
+                        }
+                    },
+                    "Error": {
+                        "type": "object",
+                        "properties": {
+                            "error": { "type": "string", "example": "Datos de entrada invalidos" }
+                        }
+                    }
+                }
+            }
+        };
+
+        const ui = SwaggerUIBundle({
+            spec: spec, // Cambiado 'url' por 'spec' para cargar el objeto directamente
+            dom_id: '#swagger-ui',
+            deepLinking: true,
+            presets: [
+                SwaggerUIBundle.presets.apis,
+                SwaggerUIStandalonePreset
+            ],
+            plugins: [
+                SwaggerUIBundle.plugins.DownloadUrl
+            ],
+            layout: "StandaloneLayout"
+        });
+        window.ui = ui;
+    };
+</script>
+</body>
+</html>

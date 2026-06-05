@@ -1,0 +1,9 @@
+{
+  "error": "Datos de entrada invalidos",
+  "detalles": [
+    {
+      "campo": "fecha_inicio",
+      "mensaje": "La fecha de inicio debe ser anterior a la fecha de fin"
+    }
+  ]
+}
